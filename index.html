@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>말랑 슬라임 공방</title>
-<meta name="claude:search" content="A Korean 2.5D slime-making game. The player pours glue, activator, paints, coloured soothing gels, clay, foam, snow, beads, glitter, stars, hearts, flowers and fruit slices into a tray, then stretches, presses and stirs the slime by mouse or touch. Colours marble and blend like real paint, and texture, bounce and squishy sounds change with the recipe. Includes customer orders with scores and a shelf of finished jars. ASMR slime simulator.">
+<meta name="claude:search" content="A Korean 2.5D slime-making game. The player pours glue, activator, paints, coloured soothing gels, clay, foam, snow, beads, glitter, stars, hearts, flowers and fruit slices into a tray, then stretches, presses and stirs the slime by mouse or touch. Colours blend like paint and texture changes with the recipe. A 3D character based on a child's drawing, with cherry hairpin, purple skirt and an orange puppy, stands behind the tray, stretches both arms to pour and knead, and can make a slime alone. Includes customer orders with scores and a shelf of finished jars. ASMR slime simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -12,7 +12,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow:hidden;display:flex;flex-direction:column;word-break:keep-all}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+#ch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
 h1,h2,b,button{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0;flex:1}
 button{color:inherit;border:0;cursor:pointer;font-size:16px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--panel)}
@@ -33,11 +34,11 @@ header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px 
 #msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:var(--panel);border-radius:20px;padding:8px 18px;font-size:15px;max-width:92%;width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #msg.on{opacity:1}
 #tools{display:flex;justify-content:center;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}
-#tools button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#tools button:not(.go)[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 #cats{background:var(--panel);display:flex;justify-content:safe center;gap:4px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none}
 #cats button{flex:none;background:none;padding:0 14px}
 #cats button[aria-pressed=true]{background:var(--soft)}
-#shelf{background:var(--panel);display:grid;justify-content:safe center;grid-auto-flow:column;grid-auto-columns:minmax(72px,92px);gap:2px 4px;overflow-x:auto;padding:8px 12px max(8px,env(safe-area-inset-bottom));scrollbar-width:thin}
+#shelf{background:var(--panel);display:grid;justify-content:safe center;grid-auto-flow:column;grid-auto-columns:minmax(64px,92px);gap:2px 4px;overflow-x:auto;padding:8px 12px max(8px,env(safe-area-inset-bottom));scrollbar-width:thin}
 #shelf button{background:none;border-radius:14px;padding:4px 2px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px}
 #shelf button:hover{background:var(--soft)}
 #shelf button:active svg{transform:translateY(-6px) rotate(-14deg)}
@@ -55,10 +56,11 @@ dialog p{margin:0 0 12px}
 .jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;text-align:center;font-size:14px;line-height:1.25}
 .jars svg{width:72px;height:84px;display:block;margin:auto}
 .stars svg{width:44px;height:44px}
-@media(max-width:1180px){#shelf{grid-template-rows:auto auto}#shelf svg{width:32px;height:40px}}
+@media(max-width:900px){#shelf{grid-template-rows:auto auto}#shelf svg{width:32px;height:40px}}
+@media(min-width:901px){body:not(.solo) #info{position:absolute;top:66px;left:0;right:0;z-index:1;align-items:flex-start}#info>div{width:300px}#now{flex-wrap:wrap;gap:6px 12px}#now span:first-of-type{flex:1}#bars{width:100%;grid-template-columns:repeat(4,1fr)}}
 @media(max-width:900px){#bars{grid-template-columns:repeat(4,38px);gap:5px}#now span:first-of-type{flex:1}}
 @media(max-width:900px) and (min-height:800px){#info{flex-direction:column;gap:6px}#bars{grid-template-columns:repeat(4,58px);gap:8px}}
-@media(max-width:640px){#info{flex-direction:column;gap:6px;padding-inline:10px}#info>div{padding:6px 12px}#now{justify-content:space-between}#bars{grid-template-columns:repeat(4,38px);gap:5px}#now{gap:8px}#now i{width:28px;height:28px}#now span:first-of-type{flex:1}header{padding:8px 10px 4px;gap:6px}header button,#tools button{padding:0 12px;font-size:15px}#cats button{padding:0 10px;font-size:15px}#info b{font-size:16px}#order svg{width:40px;height:36px}h1{flex-basis:100%}}
+@media(max-width:640px){#info{flex-direction:column;gap:6px;padding-inline:10px}#info>div{padding:6px 12px}#now{justify-content:space-between}#bars{grid-template-columns:repeat(4,38px);gap:5px}#now{gap:8px}#now i{width:28px;height:28px}#now span:first-of-type{flex:1}header{padding:8px 10px 4px;gap:6px}header button{padding:0 12px;font-size:15px}#tools{gap:4px;padding-inline:6px}#tools button{padding:0 7px;font-size:14px}#cats button{padding:0 10px;font-size:15px}#info b{font-size:16px}#order svg{width:40px;height:36px}h1{flex-basis:100%}}
 @media(max-height:620px){#shelf svg{height:32px}#tools{padding-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -77,13 +79,14 @@ dialog p{margin:0 0 12px}
   <div id="now"><i id="sw"></i><span><b id="nm"></b><small id="fx"></small></span>
     <div id="bars"><span>쫀득<u></u></span><span>끈적<u></u></span><span>폭신<u></u></span><span>섞임<u></u></span></div></div>
 </div>
-<div id="stage" role="application" aria-label="슬라임 쟁반. 끌어서 늘리고 눌러서 자국을 냅니다."><div id="msg" role="status"></div></div>
+<div id="stage" role="application" aria-label="슬라임 쟁반. 끌어서 늘리고 눌러서 자국을 냅니다."><canvas id="ch" aria-hidden="true"></canvas><div id="msg" role="status"></div></div>
 <div id="tools">
   <button data-t="pull" aria-pressed="true">늘리기</button>
   <button data-t="press" aria-pressed="false">누르기</button>
   <button data-t="stir" aria-pressed="false">휘젓기</button>
   <button id="gather">뭉치기</button>
   <button id="reset">비우기</button>
+  <button id="auto" class="go" aria-pressed="false">부탁해</button>
 </div>
 <div id="cats" role="group" aria-label="재료 종류"></div>
 <div id="shelf" aria-label="재료"></div>
@@ -254,6 +257,7 @@ function step(){
   if(p.mode==='stir'&&N){const [gx,gy]=com();sx=sx/N+gx*.004;sy=sy/N+gy*.004;for(let i=0;i<N;i++){const f=.0038*min(1,Math.hypot(X[i]-gx,Y[i]-gy)*1.5);X[i]-=sx+(X[i]-gx)*f;Y[i]-=sy+(Y[i]-gy)*f}}
  }
  for(let i=0;i<N;i++){const s=sdTray(X[i],Y[i])+.05;if(s>0){const e=.01,gx=sdTray(X[i]+e,Y[i])-sdTray(X[i]-e,Y[i]),gy=sdTray(X[i],Y[i]+e)-sdTray(X[i],Y[i]-e),g=Math.hypot(gx,gy)+1e-6;X[i]-=gx/g*s;Y[i]-=gy/g*s}
+  if(chef.on&&Y[i]>tray.hy-.30)Y[i]=tray.hy-.30; // 친구가 서 있는 자리
   VX[i]=X[i]-PX[i];VY[i]=Y[i]-PY[i]}
  // 구슬·글리터가 옆 입자로 옮겨 타며 퍼짐
  if(np&&emb.length)for(let q=0;q<70;q++){const e=emb[rnd()*emb.length|0];const p=rnd()*np|0,i=PI_[p],j=PJ[p];
@@ -273,7 +277,7 @@ function pour(g,silent){
  pours.push(p);if(!silent){say(g.say);flyIcon(p)}
 }
 function flyIcon(p){
- const f=$('fly'),[sx,sy]=project(p.x,p.y,.75);f.innerHTML=icon(p.g);
+ chef.pour={x:p.x,y:p.y,t:p.g.drops*.05+.55};const f=$('fly'),[sx,sy]=project(p.x,p.y,.75);f.innerHTML=icon(p.g);
  const T=(dx,dy,r)=>`translate(${sx+dx}px,${sy+dy}px) rotate(${r}deg)`;
  f.animate([{transform:T(20,-40,0),opacity:0},{transform:T(16,-62,-20),opacity:1,offset:.18},{transform:T(8,-62,-125),opacity:1,offset:.35},{transform:T(8,-58,-130),opacity:1,offset:.82},{transform:T(30,-90,-20),opacity:0}],{duration:p.g.drops*50+650,easing:'ease-in-out'});
 }
@@ -460,9 +464,11 @@ function layout(){
  const b=stage.getBoundingClientRect(),w=innerWidth,h=innerHeight;if(!w||!h||!b.height)return;
  let dpr=min(devicePixelRatio||1,2);dpr*=min(1,sqrt(1.7e6/(w*h*dpr*dpr)))*view.q;
  cv.width=max(1,w*dpr|0);cv.height=max(1,h*dpr|0);
- tray.hy=1;tray.hx=clamp((b.width-20)/(b.height)*.86,.82,1.78);if(tray.hx<.9)tray.hy=1.1;
- const s=min((b.width-16)/(2*(tray.hx+.12)),(b.height-8)/(2*(tray.hy+.1)*CS+.12));
- view.css=s;view.cx=b.left+b.width/2;view.cy=b.top+b.height/2+.04*s;view.d=cv.width/w;
+ // 쟁반 뒤에 친구가 설 자리를 위쪽에 비워 둠
+ const H=b.height-8,span=y=>chef.on?[(y+.1)*CS+.02,(y-.12)*CS+HTOP]:[(y+.1)*CS+.02,(y+.1)*CS+.10];
+ tray.hy=1;let [lo,hi]=span(1);tray.hx=clamp((b.width-16)/2*(lo+hi)/H-.12,.82,1.78);if(tray.hx<.9){tray.hy=1.1;[lo,hi]=span(1.1)}
+ const s=min((b.width-16)/(2*(tray.hx+.12)),H/(lo+hi));
+ view.css=s;view.box=b;view.cx=b.left+b.width/2;view.cy=b.top+4+(H-(lo+hi)*s)/2+hi*s;view.d=cv.width/w;
  view.s=s*view.d;view.ox=view.cx*view.d;view.oy=(h-view.cy)*view.d;
 }
 const project=(x,y,z)=>[view.cx+x*view.css,view.cy-(y*CS+z*SN)*view.css];
@@ -536,7 +542,7 @@ const star=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.
 $('done').onclick=()=>{
  if(N<60){say('담을 슬라임이 아직 없어요');return}
  material();const j={c:css(now()),n:kind(),s:0};
- if(!order){store.jars.unshift(j);store.jars.length=min(store.jars.length,40);save();shelf('병에 담았어요');return}
+ if(!order){store.jars.unshift(j);store.jars.length=min(store.jars.length,40);save();chef.cheer();shelf('병에 담았어요');return}
  const a=lab(now()),b=lab(order.rgb),dE=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  let tx=clamp(TYPES[order.t][1](),0,1);if(order.clear)tx*=clamp(1.5-avg[3]*1.5,.3,1);
  const act=avg[8],fe=clamp(act/.25,0,1)*clamp(1-(act-.8)*2,0,1);
@@ -545,7 +551,7 @@ $('done').onclick=()=>{
  const tip={색:'손님 얼굴색과 지금 색을 비교해 보세요.',질감:'주문한 질감 재료를 더 넣어 보세요.',쫀득함:act<.25?'활성제가 조금 부족했어요.':'활성제가 너무 많았어요. 로션이 도움이 돼요.',섞임:'휘젓기로 더 골고루 섞어 보세요.'}[[...sc].sort((p,q)=>p[1]-q[1])[0][0]];
  j.n=order.n+' 슬라임';j.s=st;
  dlg.innerHTML=`<h2>${['다시 도전해요','조금 아쉬워요','잘 만들었어요','완벽한 촉감이에요'][st]}</h2><div class="stars">${[0,1,2].map(i=>star(i<st)).join('')}</div><p>${tot}점. ${st<3?tip:'손님이 아주 좋아해요.'}</p><div class="score">${sc.map(s=>`<span>${s[0]}</span><u style="--v:${s[1]}%"></u><span>${s[1]}</span>`).join('')}</div><div class="row"><button class="go" id="dn">진열하고 다음 주문</button><button id="dm">더 다듬기</button></div>`;
- dlg.showModal();$('dn').onclick=()=>{store.jars.unshift(j);store.jars.length=min(store.jars.length,40);dlg.close();next()};$('dm').onclick=()=>dlg.close();
+ if(st>1)chef.cheer();dlg.showModal();$('dn').onclick=()=>{store.jars.unshift(j);store.jars.length=min(store.jars.length,40);dlg.close();next()};$('dm').onclick=()=>dlg.close();
 };
 function shelf(t){dlg.innerHTML=`<h2>${t||'내 진열장'}</h2>${store.jars.length?'<div class="jars"></div>':'<p>아직 비어 있어요. 마음에 드는 슬라임을 병에 담아 보세요.</p>'}<div class="row"><button class="go">닫기</button></div>`;
  const w=dlg.querySelector('.jars');if(w)for(const j of store.jars){const d=document.createElement('div');d.innerHTML=jar(/^rgb\([\d,]+\)$/.test(j.c)?j.c:'#ccc');d.append(j.n+(j.s?` (별 ${+j.s}개)`:''));w.append(d)}
@@ -555,6 +561,169 @@ const bars=[...document.querySelectorAll('#bars u')];
 function hud(){material();$('sw').style.background=N?css(now()):'transparent';$('nm').textContent=kind();
  $('fx').textContent=!N?'풀을 부어 시작하세요':avg[8]<.13?'활성제가 필요해요':avg[8]>.95?'로션을 넣어 풀어 주세요':mixed<.6?'주물러서 섞어 주세요':avg[4]>.2?'자국이 천천히 사라져요':avg[5]>.2?'결대로 사르르 끊겨요':avg[10]>.2?'촉촉하게 출렁거려요':avg[7]>.2?'눌러도 푹신하게 받아 줘요':'당기면 탱글하게 돌아와요';
  const v=N?[mat.e*(1-mat.over*.6)*(1-clamp(avg[4],0,.6)),mat.stick,mat.puff,mixed]:[0,0,0,0];bars.forEach((b,i)=>b.style.setProperty('--v',Math.round(v[i]*100)+'%'))}
+
+/* ───────── 그림 속 친구: 아이가 그린 그림을 3D로 옮긴 캐릭터 ───────── */
+const HC=.96,HTOP=HC*1.21, chef={on:true,ready:false,pour:null,happy:0,cheer(){this.happy=3.2},update(){}};
+async function initChef(){
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js');
+ const cvs=$('ch'),rd=new T.WebGLRenderer({canvas:cvs,alpha:true,antialias:true});
+ const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-10,10);
+ sc.add(new T.HemisphereLight(0xffffff,0xd9c8e6,1.9));const sun=new T.DirectionalLight(0xffffff,1.9);sun.position.set(-1.2,1.6,2.2);sc.add(sun);
+ // 색연필 결 + 부드러운 단계 명암 + 펜 테두리
+ const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+ const cray=(dark)=>{const t=canvas(256,256,(g)=>{g.fillStyle=dark?'#c9c9c9':'#f1f1f1';g.fillRect(0,0,256,256);for(let i=0;i<420;i++){const x=rnd()*256,y=rnd()*256,v=rnd()<.5?255:dark?120:205;g.strokeStyle=`rgba(${v},${v},${v},${dark?.3:.4})`;g.lineWidth=1+rnd()*2.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+10+rnd()*14,y-40-rnd()*50);g.stroke()}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,1);return t};
+ const wax=cray(false),pencil=cray(true);
+ const grad=new T.DataTexture(new Uint8Array([150,196,232,255]),4,1,T.RedFormat);grad.needsUpdate=true;
+ const line=new T.MeshBasicMaterial({color:0x2b2530,side:T.BackSide});
+ line.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*.0058;')};
+ const mat=(c,m=wax)=>new T.MeshToonMaterial({color:c,map:m,gradientMap:grad});
+ const COL={skin:mat(0xfff1df,null),hair:mat(0x4a4850,pencil),lime:mat(0xf0f6cf),skirt:mat(0xcf93d6),leg:mat(0xeedcf2),arm:mat(0xb862c4),hand:mat(0xe0a0e0),cherry:mat(0xb768c2),dog:mat(0xe98a35),ink:new T.MeshBasicMaterial({color:0x2b2530})};
+ const solid=(geo,m,ol=true)=>{const o=new T.Mesh(geo,m);if(ol)o.add(new T.Mesh(geo,line));return o};
+ const ell=(rx,ry,rz,m,f,seg=24)=>{const g=new T.SphereGeometry(1,seg,seg*.75|0);g.scale(rx,ry,rz);if(f){const p=g.attributes.position;for(let i=0;i<p.count;i++){const v=f(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,...v)}g.computeVertexNormals()}return solid(g,m)};
+ const at=(o,x,y,z,rz=0)=>{o.position.set(x,y,z);o.rotation.z=rz;return o};
+ const root=new T.Group(),up=new T.Group(),head=new T.Group();sc.add(root);root.scale.setScalar(HC);root.add(up);up.add(head);head.position.set(0,.660,0);head.scale.setScalar(1.28);
+ // 얼굴: 아래로 갈수록 뾰족한 턱
+ const RX=.165,RY=.172,RZ=.145,jaw=(x,y,z)=>{const t=y<0?(-y/RY)**1.6:0;return[x*(1-.40*t),y,z*(1-.22*t)]};
+ const hc=new T.Group();hc.position.y=.165;head.add(hc);hc.add(ell(RX,RY,RZ,COL.skin,jaw,32));
+ const faces={};
+ const faceTex=(mode)=>faces[mode]||(faces[mode]=canvas(384,384,(g)=>{g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle='#211d26';
+  const L=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+  if(mode==='happy'){for(const x of[92,292]){g.lineWidth=9;g.beginPath();g.arc(x,168,30,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
+  else if(mode==='blink'){L(8,58,166,128,150);L(8,254,152,328,156)}
+  else{g.lineWidth=7;g.beginPath();g.moveTo(52,172);g.quadraticCurveTo(84,142,136,136);g.stroke();g.save();g.translate(64,170);g.rotate(-.55);g.fillRect(-20,-6,44,21);g.restore(); // 왼눈: 비스듬한 선 + 까만 눈동자
+   L(7,248,138,338,140);g.fillRect(286,140,48,20)}
+  g.beginPath();g.arc(192,176,6.5,0,7);g.fill();
+  for(const x of[92,268])L(4,x,204,x+5,188,x+9,206,x+15,188,x+19,206,x+26,190,x+30,206);
+  g.lineWidth=7;g.beginPath();if(mode==='happy'){g.moveTo(166,212);g.quadraticCurveTo(192,212,218,212);g.quadraticCurveTo(214,250,192,250);g.quadraticCurveTo(170,250,166,212);g.fillStyle='#e8839b'}
+  else{const b=mode==='wide'?1.25:1;g.ellipse(196,228,16*b,25*b,-.12,0,7);g.fillStyle='#d9788f'}g.fill();g.stroke()}));
+ const pg=new T.SphereGeometry(1,28,24,PI*.18,PI*.64,PI*.35,PI*.55);pg.scale(RX,RY,RZ);{const p=pg.attributes.position;for(let i=0;i<p.count;i++){const v=jaw(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,v[0]*1.012,v[1]*1.012,v[2]*1.012+.001)}}
+ const face=new T.Mesh(pg,new T.MeshBasicMaterial({map:faceTex('sleepy'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));face.renderOrder=2;hc.add(face);
+ // 머리카락: 물결 앞머리와 양갈래
+ hc.add(at(ell(RX*1.12,RY*1.1,RZ*1.16,COL.hair,null,30),0,.022,-.05));
+ hc.add(at(ell(.05,.074,.03,COL.hair),-.036,.088,.112,.06),at(ell(.047,.060,.03,COL.hair),.044,.096,.110,-.08));
+ hc.add(at(ell(.046,.110,.055,COL.hair),-.127,.055,.062,-.34),at(ell(.046,.110,.055,COL.hair),.129,.055,.062,.34));
+ const tail=(s,r,l)=>{const g=new T.Group();g.position.set(s*.178,.05,-.01);g.add(at(ell(r,l,r*.95,COL.hair,(x,y,z)=>{const t=y<0?1+y/l*.62:1;return[x*t+(y<0?s*.012*(y/l)**2:0),y,z*t]}),0,-l*.8,0));hc.add(g);return g};
+ const tl=tail(-1,.034,.13),tr=tail(1,.046,.135);
+ const stick=(a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),o=new T.Mesh(new T.CylinderGeometry(r,r,A.distanceTo(B),6),COL.ink);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());return o};
+ hc.add(at(ell(.030,.028,.028,COL.cherry),.096,.186,.055),at(ell(.027,.025,.026,COL.cherry),.137,.156,.058));
+ hc.add(stick([.1,.21,.055],[.142,.246,.05],.0042),stick([.14,.18,.058],[.142,.246,.05],.0042),stick([.118,.258,.05],[.166,.236,.05],.0042));
+ // 몸
+ up.add(at(solid(new T.CylinderGeometry(.026,.032,.07,16),COL.skin),0,.655,0));
+ const torso=new T.LatheGeometry([[.001,.645],[.035,.642],[.066,.615],[.074,.57],[.066,.50],[.06,.47]].reverse().map(p=>new T.Vector2(...p)),24);torso.scale(1,1,.8);torso.computeVertexNormals();up.add(solid(torso,COL.lime));
+ const sleeve=s=>{const o=ell(.046,.092,.05,COL.lime,(x,y,z)=>{const t=1-.28*y/.092;return[x*t,y,z*t]});at(o,s*.092,.562,.012,s*.52);up.add(o);return o};const sl=sleeve(-1),sr=sleeve(1);
+ const skirtPts=[[.058,.50],[.075,.46],[.098,.40],[.117,.33],[.128,.27],[.128,.245],[.10,.238],[.001,.245]].reverse().map(p=>new T.Vector2(...p));
+ const sk=new T.LatheGeometry(skirtPts,80);{const p=sk.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),q=1+.075*abs(Math.cos(a*4.5))*clamp((.5-y)*6,0,1);p.setXYZ(i,x*q,y,z*q*.85)}sk.computeVertexNormals()}
+ const skirt=solid(sk,COL.skirt);up.add(skirt);
+ for(const a of[-.42,.1,.62]){const pts=[];for(let i=0;i<=8;i++){const y=.488-i*.029,r=mixn(.064,.135,Math.min(1,(i/8)**.8))*1.035;pts.push(new T.Vector3(Math.sin(a*(.7+.3*i/8))*r,y,Math.cos(a)*r*.86+.004))}up.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.0028,5),COL.ink))}
+ const xTex=canvas(64,64,g=>{g.strokeStyle='#2b2530';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(16,16);g.lineTo(48,48);g.moveTo(48,16);g.lineTo(16,48);g.stroke()});
+ const leg=s=>{const g=new T.Group();g.position.set(s*.056,.27,0);g.add(at(ell(.034,.112,.034,COL.leg,(x,y,z)=>{const t=1-.18*y/.112;return[x*t,y,z*t]}),0,-.115,0),at(ell(.040,.034,.046,COL.leg),0,-.236,.012));
+  const d=new T.Mesh(new T.PlaneGeometry(.052,.052),new T.MeshBasicMaterial({map:xTex,transparent:true,depthWrite:false}));d.position.set(0,-.234,.061);g.add(d);root.add(g);return g};const ll=leg(-1),lr=leg(1);
+ // 늘어나는 팔과 줄
+ const tube=(m,n=18,k=10,ol=true)=>{const g=new T.BufferGeometry(),P=new Float32Array((n+1)*k*3),Nn=new Float32Array(P.length),U=new Float32Array((n+1)*k*2),ix=[];
+  for(let i=0;i<=n;i++)for(let j=0;j<k;j++){const q=i*k+j;U[q*2]=j/k;U[q*2+1]=i/n*2;if(i<n){const a=q,b=i*k+(j+1)%k,c=a+k,d=b+k;ix.push(a,b,c,b,d,c)}}
+  g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.BufferAttribute(U,2));
+  const o=solid(g,m,ol);o.frustumCulled=false;o.children.forEach(c=>c.frustumCulled=false);sc.add(o);
+  o.set=(a,b,c,r0,r1)=>{for(let i=0;i<=n;i++){const t=i/n,u=1-t,r=mixn(r0,r1,t);const p=[0,1,2].map(q=>u*u*a[q]+2*u*t*b[q]+t*t*c[q]);let dx=u*(b[0]-a[0])+t*(c[0]-b[0]),dy=u*(b[1]-a[1])+t*(c[1]-b[1]);const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    for(let j=0;j<k;j++){const w=j/k*2*PI,cw=Math.cos(w),sw=Math.sin(w),q=(i*k+j)*3,nx=-dy*cw,ny=dx*cw;Nn[q]=nx;Nn[q+1]=ny;Nn[q+2]=sw;P[q]=p[0]+nx*r;P[q+1]=p[1]+ny*r;P[q+2]=p[2]+sw*r}}
+   g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true};return o};
+ const hand=()=>{const g=new T.Group();g.add(at(ell(.024,.040,.018,COL.hand),-.017,.034,0,.42),at(ell(.021,.036,.018,COL.hand),.021,.028,.004,-.72));sc.add(g);g.scale.setScalar(1.3);return g}; // 하트 손
+ const A=[{s:-1,t:tube(COL.arm),h:hand(),x:-.3,y:.8},{s:1,t:tube(COL.arm),h:hand(),x:.3,y:1.2}];
+ // 강아지
+ const dog=new T.Group();sc.add(dog);dog.scale.setScalar(HC*1.12);
+ const dh=new T.Group();dh.position.set(-.012,.152,.045);dog.add(dh);dh.add(ell(.070,.052,.054,COL.dog),at(ell(.017,.026,.014,COL.dog),-.030,.052,-.004,.12),at(ell(.017,.024,.014,COL.dog),.036,.047,-.004,-.35));
+ const dTex=canvas(192,192,g=>{g.fillStyle=g.strokeStyle='#2b2530';g.lineWidth=7;g.lineCap='round';for(const x of[66,122]){g.beginPath();g.arc(x,74,8,0,7);g.fill()}g.beginPath();g.moveTo(92,86);g.lineTo(96,106);g.stroke();g.beginPath();g.arc(82,108,14,.1,PI*.95);g.arc(110,108,14,.1,PI*.95);g.stroke()});
+ const dp=new T.SphereGeometry(1,20,20,PI*.2,PI*.6,PI*.2,PI*.6);dp.scale(.0715,.0535,.0555);dh.add(new T.Mesh(dp,new T.MeshBasicMaterial({map:dTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));
+ dog.add(at(ell(.060,.044,.046,COL.dog),.028,.076,0,-.18));
+ const paws=[-.012,.014,.040,.064].map((x,i)=>{const p=at(ell(.013,.026,.015,COL.dog,null,14),x,.026,i%2?.022:-.004);dog.add(p);return p});
+ const wag=new T.Group();wag.position.set(.080,.080,0);wag.add(at(ell(.034,.015,.015,COL.dog,null,16),.030,.014,0,.45));dog.add(wag);
+ const leash=tube(COL.ink,14,5,false);
+ const shT=canvas(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(40,40,80,.42)');r.addColorStop(1,'rgba(40,40,80,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+ const shade=(w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}));sc.add(m);return m};const s1=shade(.46,.17),s2=shade(.30,.11);
+ let bx=0,bv=0,dx=-.42,time=0,blink=3,cw=0,ch=0,cs=0;
+ const v3=new T.Vector3();
+ chef.update=dt=>{
+  dt=min(dt,.05);time+=dt;
+  const w=stage.clientWidth,h=stage.clientHeight,b=view.box;if(!b)return;
+  if(w!==cw||h!==ch||view.css!==cs){cw=w;ch=h;cs=view.css;rd.setPixelRatio(min(devicePixelRatio||1,2));rd.setSize(w,h,false);cam.left=(b.left-view.cx)/cs;cam.right=(b.left+w-view.cx)/cs;cam.top=(view.cy-b.top)/cs;cam.bottom=(view.cy-b.top-h)/cs;cam.updateProjectionMatrix()}
+  // 할 일: 손가락(또는 스스로 만들기)이 닿은 곳, 재료를 붓는 곳
+  let jobs=[];for(const p of ptr.values())jobs.push({x:p.x,y:p.y*CS+((p.mode==='pull'&&p.g.length?.20+.14*p.up:p.mode==='press'?.07:.13))*SN,p});
+  const pr=chef.pour;if(pr){pr.t-=dt;if(pr.t<=0)chef.pour=null;else jobs.push({x:pr.x+44/cs,y:pr.y*CS+.75*SN+26/cs,pour:1})}
+  jobs=jobs.slice(-2);
+  let tx=jobs.length?jobs.reduce((s,j)=>s+j.x,0)/jobs.length*.6:Math.sin(time*.35)*.10;
+  if(gatherT>0)tx=0;tx=clamp(tx,-tray.hx+.5,tray.hx-.32);if(innerWidth>900){const m=max(.05,(innerWidth/2-316)/cs-.30);tx=clamp(tx,-m,m)}
+  bv+=((tx-bx)*16-bv*7)*dt;bx+=bv*dt;
+  const sp=clamp(abs(bv)*2.2,0,1),work=jobs.length?1:0,hop=chef.happy>0?abs(Math.sin(time*9))*.075:0;chef.happy=max(0,chef.happy-dt);
+  const fy=(tray.hy-.12)*CS;
+  root.position.set(bx,fy+hop,0);root.rotation.set(.16,clamp(bv*.9+(tx-bx)*.5,-.6,.6),0);
+  const kn=work?Math.sin(time*8)*.012:0;
+  up.position.y=Math.sin(time*2.3)*.004+abs(Math.sin(time*9))*.012*sp+kn;up.rotation.set(work*.13,0,-bv*.10);
+  ll.rotation.x=Math.sin(time*11)*.55*sp;lr.rotation.x=-ll.rotation.x;
+  head.rotation.set(work*.12+Math.sin(time*1.7)*.02,clamp(jobs.length?(jobs[0].x-bx)*.55:Math.sin(time*.6)*.2,-.5,.5),Math.sin(time*1.3)*.035-bv*.12);
+  const sw=bv*.8+Math.sin(time*2)*.05;tl.rotation.z=-sw-.05;tr.rotation.z=-sw+.05;
+  blink-=dt;if(blink<-.13)blink=2+rnd()*3.5;
+  const mode=chef.happy>0?'happy':blink<0?'blink':jobs.some(j=>j.p&&j.p.mode==='pull'&&j.p.g.length)?'wide':'sleepy',tt=faceTex(mode);if(face.material.map!==tt){face.material.map=tt}
+  // 손 배정: 가까운 쪽 손이 일하고, 쉬는 손은 그림처럼 인사하거나 줄을 잡음
+  const goal=[null,null];if(jobs.length===2){const [m,n]=jobs[0].x<jobs[1].x?jobs:[jobs[1],jobs[0]];goal[0]=m;goal[1]=n}else if(jobs[0]){const j=jobs[0];j.side??=0;goal[j.pour||j.x>bx-.12?1:0]=j}
+  if(gatherT>0&&!jobs.length&&N){const [gx,gy]=com(),a=time*7;goal[0]={x:gx-.34-.07*Math.cos(a),y:gy*CS+.12+.08*Math.sin(a)};goal[1]={x:gx+.34+.07*Math.cos(a),y:gy*CS+.12-.08*Math.sin(a)}}
+  root.updateMatrixWorld(true);
+  A.forEach((a,i)=>{const g=goal[i],s=a.s;v3.set(s*.122,.512,.02);up.localToWorld(v3);const S=[v3.x,v3.y,.12];
+   let gx,gy;if(g){gx=g.x;gy=g.y}else if(chef.happy>0){gx=bx+s*.30;gy=fy+hop+.80+.04*Math.sin(time*14+i)}
+   else if(i){gx=bx+.255+.035*Math.sin(time*4.5);gy=fy+.60+.012*Math.cos(time*4.5)}else{gx=bx-.21;gy=fy+.30+.01*Math.sin(time*2)}
+   const k=1-Math.exp(-dt*(g?20:8));a.x+=(gx-a.x)*k;a.y+=(gy-a.y)*k;
+   const ddx=a.x-S[0],ddy=a.y-S[1],len=Math.hypot(ddx,ddy),bend=clamp(.32-len*.25,.05,.16)*(g?1:.55);
+   const M=[S[0]+ddx*.5+s*bend,S[1]+ddy*.5-(gy>S[1]?bend*1.1:-bend*.35),.34];
+   const r=.024*clamp(1.15-len*.18,.8,1);a.t.set(S,M,[a.x,a.y,.55],r*1.05,r*.9);
+   a.h.position.set(a.x,a.y,.58);const ang=Math.atan2(a.y-M[1],a.x-M[0])-PI/2;a.h.rotation.z=g?ang+Math.sin(time*10)*.10:i?-.18+Math.sin(time*4.5)*.28:ang});
+  // 강아지는 줄에 이끌려 종종걸음
+  const want=clamp(bx-.40,-tray.hx+.20,tray.hx),dv=(want-dx)*2.6;dx+=dv*dt;const run=clamp(abs(dv)*3,0,1);
+  dog.position.set(dx,fy-.035+abs(Math.sin(time*12))*.018*run+hop*.7,.2);dog.rotation.set(.12,clamp(dv*1.4-.18,-.9,.9),0);
+  dh.rotation.set(0,Math.sin(time*.9)*.25,Math.sin(time*1.1)*.10);wag.rotation.z=Math.sin(time*(chef.happy>0?22:9))*.38;paws.forEach((p,i)=>p.rotation.x=Math.sin(time*14+i*2.2)*.6*run);
+  dh.getWorldPosition(v3);const a0=A[0],lh=goal[0]?[bx-.08,fy+hop+.44]:[a0.x,a0.y],ly=v3.y+.045; // 왼손이 바쁘면 줄은 허리에
+  leash.set([lh[0],lh[1],goal[0]?.05:.57],[(lh[0]+v3.x)/2,(lh[1]+ly)/2-.05,.3],[v3.x+.012,ly,.24],.0042,.0042);
+  s1.position.set(bx+.03,fy+.012,-1);s1.scale.setScalar(1-hop*3);s2.position.set(dx+.03,fy-.03,-1);
+  rd.render(sc,cam)};
+ chef.ready=true;
+}
+
+/* ───────── 스스로 만들기 ───────── */
+let autoId=0,lastTouch=performance.now();
+const wait=ms=>new Promise(r=>setTimeout(r,ms)), pickOne=a=>a[rnd()*a.length|0];
+function stopAuto(){autoId++;ptr.delete('auto');ptr.delete('auto2');$('auto').textContent='부탁해';$('auto').setAttribute('aria-pressed','false')}
+function grab(x,y,mode){const p={x,y,tx:x,ty:y,ox:x,oy:y,mode,g:[],up:0};
+ if(mode==='pull')for(let i=0;i<N;i++){const dx=X[i]-x,dy=Y[i]-y,d=Math.hypot(dx,dy);if(d<.17)p.g.push({i,x:dx,y:dy,w:1-(d/.17)**2*.75})}
+ return p}
+const inTray=(x,y)=>[clamp(x,-tray.hx+.1,tray.hx-.1),clamp(y,-tray.hy+.1,tray.hy-.32)];
+async function knead(id,kind,ms){ // 두 손으로 저미거나 젓거나 늘리기
+ if(!N)return;const [cx,cy]=com(),t0=performance.now(),m=kind;
+ const a=grab(...inTray(cx+(m==='stir'?.2:-.16),cy),m),b=m==='stir'?null:grab(...inTray(cx+.16,cy),m);ptr.set('auto',a);if(b)ptr.set('auto2',b);
+ while(id===autoId){const t=(performance.now()-t0)/1000;if(t*1000>ms||document.hidden)break;
+  if(m==='stir'){const r=.2+.09*Math.sin(t*1.9);[a.tx,a.ty]=inTray(cx+Math.cos(t*5.2)*r*1.25,cy+Math.sin(t*5.2)*r)}
+  else if(m==='pull'){const q=.16+.42*Math.sin(min(1,t/(ms/1000))*PI);[a.tx,a.ty]=inTray(cx-q,cy+.05);[b.tx,b.ty]=inTray(cx+q,cy-.05)}
+  else{const q=.10+.10*abs(Math.sin(t*3));[a.tx,a.ty]=inTray(cx-q,cy+.08*Math.sin(t*3));[b.tx,b.ty]=inTray(cx+q,cy-.08*Math.sin(t*3))}
+  await wait(16)}
+ if(id===autoId){ptr.delete('auto');ptr.delete('auto2')}
+}
+async function autoMake(){
+ stopAuto();const id=autoId;$('auto').textContent='그만';$('auto').setAttribute('aria-pressed','true');audio();
+ const put=async(...L)=>{for(const g of L){if(id!==autoId)return;pour(by[g]);await wait(g==='clear'||g==='white'?1500:1050)}};
+ if(!order){
+  if(N&&!undo)$('reset').click();else clearAll();
+  const base=pickOne(['clear','white']),look=base==='clear'?[pickOne(['soda','berry','grape','aloe','lemon','peach']),pickOne(['soda','berry','grape','lemon'])]:[pickOne(['pink','sky','mint','violet','coral','yellow']),pickOne(['pink','sky','lime','violet','orange'])];
+  await wait(250);await put(base,base,base,'act','act',...look);
+  if(id===autoId)await knead(id,'stir',3600);
+  await put(...(base==='clear'?[]:[pickOne(['clay','foam','snow'])]),pickOne(['star','heart','flower','fruit','sprink','cube','ball']),'glit');
+ }else say('같이 섞어 줄게요');
+ if(id===autoId)await knead(id,'stir',3200);
+ if(id===autoId)await knead(id,'press',2200);
+ if(id===autoId)await knead(id,'pull',2400);
+ if(id===autoId){gatherT=110;await wait(1000)}
+ if(id===autoId){stopAuto();chef.cheer();pop(520,.15);setTimeout(pop,110,700,.15);say(order?'다 섞었어요':'다 만들었어요. 만져 보세요')}
+}
+$('auto').onclick=()=>{lastTouch=performance.now();$('auto').getAttribute('aria-pressed')==='true'?stopAuto():autoMake()};
+for(const i of['stage','shelf','tools','take','done','reset'])$(i).addEventListener(i==='stage'?'pointerdown':'click',e=>{lastTouch=performance.now();if(e.isTrusted&&$('auto').getAttribute('aria-pressed')==='true'&&!e.target.closest('#auto'))stopAuto()},true);
+// 가만히 두면 친구가 슬라임을 콕콕 눌러 봄
+setInterval(async()=>{if(!chef.ready||document.hidden||ptr.size||!N||$('dlg').open||$('auto').getAttribute('aria-pressed')==='true'||performance.now()-lastTouch<9000||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const id=autoId,[x,y]=com(),p=grab(...inTray(x+(rnd()-.5)*.4,y+(rnd()-.5)*.3),'press');ptr.set('auto',p);await wait(650);if(id===autoId&&ptr.get('auto')===p)ptr.delete('auto')},4200);
 
 /* ───────── 시작 ───────── */
 function demo(){ // 처음부터 만질 수 있는 마블 슬라임
@@ -567,12 +736,12 @@ function demo(){ // 처음부터 만질 수 있는 마블 슬라임
 showOrder();demo();hud();theme();
 if(!okGL){$('msg').style.cssText='opacity:1;bottom:45%';$('msg').textContent='이 브라우저에서는 WebGL 2를 쓸 수 없어 슬라임을 그리지 못해요. 최신 크롬이나 사파리로 열어 주세요.'}
 else{
- initGL();layout();const ro=new ResizeObserver(layout);ro.observe(stage);addEventListener('resize',layout);
+ initGL();layout();initChef().catch(e=>{console.warn('캐릭터를 불러오지 못했어요',e);chef.on=false;document.body.classList.add('solo');layout()});const ro=new ResizeObserver(layout);ro.observe(stage);addEventListener('resize',layout);
  const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setTimeout(theme,50));
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();R=null});cv.addEventListener('webglcontextrestored',()=>{gl.getExtension('EXT_color_buffer_float');initGL()});
  let last=performance.now(),acc=0,f=0,slow=16,ups=0;
  const loop=t=>{const dt=min(60,t-last);last=t;acc+=dt;let n=0;while(acc>=1000/60&&n<3){acc-=1000/60;n++;pourTick();step();step()}if(n===3)acc=0;
-  if(R)draw();if(++f%4===0)squish();if(f%15===0)hud();
+  if(R)draw();if(chef.ready)chef.update(dt/1000);if(++f%4===0)squish();if(f%15===0)hud();
   if(dt<55)slow=slow*.98+dt*.02;if(f%120===0){if(slow>25&&view.q>.6){view.q*=.85;slow=16;layout()}else if(slow<17.5&&view.q<1&&ups<2){ups++;view.q=min(1,view.q/.85);layout()}}
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop);say('슬라임을 잡고 쭈욱 당겨 보세요');
