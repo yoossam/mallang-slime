@@ -53,6 +53,8 @@ dialog p{margin:0 0 12px}
 .jars svg{width:72px;height:84px;display:block;margin:auto}
 .stars svg{width:44px;height:44px}
 @media(max-width:1180px){#shelf{grid-template-rows:auto auto}#shelf svg{width:32px;height:40px}}
+@media(max-width:900px){#bars{grid-template-columns:repeat(4,38px);gap:5px}#now span:first-of-type{flex:1}}
+@media(max-width:900px) and (min-height:800px){#info{flex-direction:column;gap:6px}#bars{grid-template-columns:repeat(4,58px);gap:8px}}
 @media(max-width:640px){#info{flex-direction:column;gap:6px;padding-inline:10px}#info>div{padding:6px 12px}#now{justify-content:space-between}#bars{grid-template-columns:repeat(4,38px);gap:5px}#now{gap:8px}#now i{width:28px;height:28px}#now span:first-of-type{flex:1}header{padding:8px 10px 4px;gap:6px}header button,#tools button{padding:0 12px;font-size:15px}#info b{font-size:16px}#order svg{width:40px;height:36px}h1{flex-basis:100%}}
 @media(max-height:620px){#shelf svg{height:32px}#tools{padding-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
